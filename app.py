@@ -1,5 +1,5 @@
-from flask import Flask
-from utils.gemini_manager import generate_fun_fact
+from flask import Flask, jsonify
+from utils.gemini_manager import generate_fun_fact, generate_quizz
 
 app = Flask(__name__)
 
@@ -20,7 +20,34 @@ def fun_facts():
     else:
         return {"error": "Could not generate fun facts at this time."}, 500
 
-    # return [
+
+@app.route("/generate_quizz_route")
+def generate_quizz_route():
+    try: 
+        val = generate_quizz()
+        
+        if val is None:
+            return jsonify({"error": "Could not generate quiz"}), 500
+        return jsonify(val)
+
+    except: 
+        return "The error is here"
+
+
+
+
+
+
+
+
+
+
+
+
+
+# MOCK DATA: 
+
+# return [
     #     {
     #         "fact": "Axolotls have an incredible ability to regenerate lost limbs, spinal cords, and even parts of their brains.",
     #         "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/87949947/medium.jpg",
