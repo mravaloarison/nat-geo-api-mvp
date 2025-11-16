@@ -43,8 +43,6 @@ def generate_fun_fact():
                 "image_url": fun_fact.image_url
             })
 
-        print("Generated Fun Facts:", res)
-
         return res
     
     except Exception as e:

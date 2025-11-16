@@ -20,3 +20,22 @@ def get_image_url_from_inaturalist(specie):
             return "https://"
     else:
         return "https://"
+
+def search_sepcies_from_inaturalist(query):
+    encoded_query = requests.utils.quote(query)
+    url = f"https://api.inaturalist.org/v1/search?q={encoded_query}&sources=taxa"
+
+    response = requests.get(url)
+
+    if response.status_code == 200:
+        data = response.json()
+        results = data.get("results", [])
+
+        species_list = []
+        for result in results:
+            taxon = result.get("record", {})
+            species_list.append(taxon)
+
+        return species_list
+    else:
+        return []
