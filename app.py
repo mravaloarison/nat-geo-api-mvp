@@ -20,18 +20,18 @@ def fun_facts():
     else:
         return {"error": "Could not generate fun facts at this time."}, 500
 
-
 @app.route("/generate_quizz_route")
 def generate_quizz_route():
     try: 
-        val = generate_quizz()
-        
-        if val is None:
-            return jsonify({"error": "Could not generate quiz"}), 500
-        return jsonify(val)
+        quizzes = generate_quizz()
 
-    except: 
-        return "The error is here"
+        if quizzes is None:
+            return jsonify({"error": "Could not generate quiz"}), 500
+
+        return jsonify(quizzes)
+
+    except Exception as e: 
+        return f"The error is here: {e}"
 
 
 

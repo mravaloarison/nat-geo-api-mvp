@@ -3,8 +3,9 @@ from google import genai
 from dotenv import load_dotenv
 import os
 
-from utils.models import FunFactResponse, GeneratedQuizz, Quizzes
+from utils.models import FunFactResponse, GeneratedQuizz, ArrayOfQuizzes, NLSearchResults
 from utils.inaturalist_manager import get_image_url_from_inaturalist
+from utils.prompt import generate_quizz_prompt, generate_fun_fact_prompt
 
 load_dotenv()
 
@@ -13,16 +14,9 @@ def generate_fun_fact():
 
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-    prompt = """
-    
-    Generate interesting one fun fact each about 3 random species
-    Format the response as a JSON object with a "fun_facts" field containing a list of objects with "specie" and "fact" fields.
-    
-    """
-
     response = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=prompt,
+        contents=generate_fun_fact_prompt,
         config={
             "response_mime_type": "application/json",
             "response_json_schema": FunFactResponse.model_json_schema(),
@@ -52,30 +46,50 @@ def generate_fun_fact():
 def generate_quizz():
     res = []
 
-    print("Called function")
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=generate_quizz_prompt,
+        config={
+            "response_mime_type": "application/json",
+            "response_json_schema": ArrayOfQuizzes.model_json_schema(),
+        },
+    )
+
+    try:
+        arrayReturned = ArrayOfQuizzes.model_validate_json(response.text)
+
+        for quizz in arrayReturned.quizzes:
+            image_url = get_image_url_from_inaturalist(quizz.speciesName)
+
+            generated_quizzes_plain = [
+                q.model_dump() for q in quizz.generatedQuizzes
+            ]
+
+            res.append({
+                "speciesName": quizz.speciesName,
+                "imageUrl": image_url,
+                "generatedQuizzes": generated_quizzes_plain
+            })
+
+        return res 
+
+    except Exception as e:
+        print("Generate Quizz error", e)
+        return None
+
+def natural_language_search(user_prompt):
+    res = []
 
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-    prompt = """
-    Generate 5 quizzes for a specific random cool specie (could be plants or animals but species)
+    prompt = f"""
+    List species name that matches this description: {user_prompt}
 
     Return JSON ONLY following this structure:
-
-    {
-    "speciesName": "string",
-    "generatedQuizzes": [
-        {
-        "question": "string",
-        "arrayOfChoices": [
-            { 
-            "choice": "string", 
-            "isCorrect": "bool",
-            }
-        ],
-        "selected": "int | null",
-        "nextQuestion": "int | null",
-        }]
-    }
+    "res": ["string"]
+    
     """
 
     response = client.models.generate_content(
@@ -83,17 +97,17 @@ def generate_quizz():
         contents=prompt,
         config={
             "response_mime_type": "application/json",
-            "response_json_schema": Quizzes.model_json_schema(),
+            "response_json_schema": NLSearchResults.model_json_schema(),
         },
     )
 
     try:
-        generatedQUizzes = Quizzes.model_validate_json(response.text)
+        NL_search_results = NLSearchResults.model_validate_json(response.text)
 
-        res = generatedQUizzes.model_dump() 
+        res = NL_search_results.model_dump() 
 
         return res
     
     except Exception as e:
-        print("The error came even ffomr here", e)
+        print("NL Search error", e)
         return None

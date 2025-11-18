@@ -1,6 +1,7 @@
 from pydantic import BaseModel
-from typing import List
+from typing import List, Optional
 
+# Fun facts
 class FunFact(BaseModel):
     specie: str
     fact: str
@@ -9,6 +10,7 @@ class FunFact(BaseModel):
 class FunFactResponse(BaseModel):
     fun_facts: List[FunFact]
 
+# Quizzes
 class GeneratedChoice(BaseModel):
     choice: str
     isCorrect: bool
@@ -16,9 +18,16 @@ class GeneratedChoice(BaseModel):
 class GeneratedQuizz(BaseModel):
     question: str
     arrayOfChoices: List[GeneratedChoice]
-    selected: int
-    nextQuestion: int
+    selected: Optional[int] = None
+    nextQuestion: Optional[int] = None
 
 class Quizzes(BaseModel):
     speciesName: str
-    geneatedQUizzes: List[GeneratedQuizz]
+    generatedQuizzes: List[GeneratedQuizz]
+
+class ArrayOfQuizzes(BaseModel):
+    quizzes: List[Quizzes]
+
+# Natural language search
+class NLSearchResults(BaseModel):
+    res: str
