@@ -1,7 +1,5 @@
 # Discover Nature - Python API
 
-> **From Digital Distraction to Ecological Discovery**
-
 [![Project Proposal](https://img.shields.io/badge/View-Project_Proposal-3fa66e?style=for-the-badge)](https://mravaloarison.github.io/discover-nature-proposal/)
 [![iOS App](https://img.shields.io/badge/iOS-Swift_App-2D8659?style=for-the-badge&logo=apple)](https://github.com/mravaloarison/nat-geo-ios-mvp)
 
@@ -11,7 +9,7 @@ A Flask-based REST API powering the Discover Nature mobile application. This bac
 
 ## Overview
 
-Discover Nature transforms smartphones from distractions into tools for ecological discovery. This API serves as the intelligent backend that:
+Discover Nature is a Mobile app for ecological discovery. This API serves as a backend that:
 
 - **Generates personalized wildlife fun facts** using Google's Gemini AI
 - **Creates adaptive daily quizzes** tailored to user knowledge
@@ -44,7 +42,7 @@ This project is part of a **National Geographic Level I Grant Proposal** aimed a
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Framework**: Flask (Python 3.x)
 - **AI/ML**: Google Gemini API
@@ -54,7 +52,7 @@ This project is part of a **National Geographic Level I Grant Proposal** aimed a
 
 ---
 
-## 📦 Installation
+## Installation
 
 ### Prerequisites
 
@@ -156,7 +154,7 @@ GET /science_news
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
 nat-geo-api-mvp/
