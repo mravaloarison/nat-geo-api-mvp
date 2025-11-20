@@ -35,5 +35,6 @@ generate_fun_fact_prompt = """
     
     Generate interesting one fun fact each about 3 random species
     Format the response as a JSON object with a "fun_facts" field containing a list of objects with "specie" and "fact" fields.
+    Do not include Octopus
     
     """
